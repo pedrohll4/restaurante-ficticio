@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa da Nonna - Restaurante</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-orange-50">
+
+<!-- Header com Carrinho -->
+<nav class="fixed w-full z-50 bg-white shadow-md">
+  <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-2xl flex items-center justify-center">
+        <span class="text-2xl">🍴</span>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold">Casa da Nonna</h1>
+        <p class="text-xs text-orange-600">desde 1998</p>
+      </div>
+    </div>
+    <button onclick="openCart()" class="bg-orange-500 text-white px-4 py-2 rounded-xl font-semibold hover:bg-orange-600">
+      🛒 <span id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="pt-32 pb-20 px-4 bg-gradient-to-b from-orange-100 to-orange-50">
+  <div class="max-w-4xl mx-auto text-center">
+    <h2 class="text-5xl font-bold text-gray-900 mb-4">
+      Aquele restaurante<br>
+      <span class="text-orange-600">que parece sua casa</span>
+    </h2>
+    <p class="text-xl text-gray-700 mb-8">
+      Comida boa, feita com amor! Delivery disponível 🚚
+    </p>
+  </div>
+</section>
+
+<!-- Menu -->
+<section id="cardapio" class="py-20 px-4">
+  <div class="max-w-7xl mx-auto">
+    <h2 class="text-4xl font-bold text-center mb-12">Nosso Cardápio</h2>
+    <div id="dishesContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </div>
+</section>
+
+<!-- Cart Modal -->
+<div id="cartModal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+    <div class="bg-orange-500 text-white p-6 rounded-t-3xl flex justify-between items-center">
+      <h2 class="text-2xl font-bold">Seu Pedido 🛒</h2>
+      <button onclick="closeCart()" class="text-3xl">×</button>
+    </div>
+    <div class="p-6" id="cartItems"></div>
+    <div class="bg-gray-50 p-6 rounded-b-3xl">
+      <div class="flex justify-between mb-4 text-2xl font-bold">
+        <span>Total:</span>
+        <span class="text-orange-600" id="total">R$ 0,00</span>
+      </div>
+      <button onclick="checkout()" class="w-full bg-orange-500 text-white py-4 rounded-2xl font-bold hover:bg-orange-600" id="checkoutBtn" disabled>
+        Finalizar Pedido 🎉
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-xl w-full">
+    <div class="bg-orange-500 text-white p-6 rounded-t-3xl">
+      <h2 class="text-2xl font-bold">Finalizar Pedido</h2>
+    </div>
+    <div class="p-6 space-y-4">
+      <input type="text" id="name" placeholder="Seu nome" class="w-full px-4 py-3 border-2 rounded-xl">
+      <input type="tel" id="phone" placeholder="Telefone" class="w-full px-4 py-3 border-2 rounded-xl">
+      <select id="orderType" class="w-full px-4 py-3 border-2 rounded-xl">
+        <option value="delivery">🚚 Delivery</option>
+        <option value="pickup">🏃 Retirar no local</option>
+      </select>
+      <input type="text" id="address" placeholder="Endereço de entrega" class="w-full px-4 py-3 border-2 rounded-xl">
+      <select id="payment" class="w-full px-4 py-3 border-2 rounded-xl">
+        <option value="pix">💳 PIX</option>
+        <option value="card">💳 Cartão</option>
+        <option value="money">💵 Dinheiro</option>
+      </select>
+    </div>
+    <div class="bg-gray-50 p-6 rounded-b-3xl flex gap-3">
+      <button onclick="closeCheckout()" class="flex-1 bg-gray-300 py-3 rounded-xl font-bold">Voltar</button>
+      <button onclick="confirmOrder()" class="flex-1 bg-orange-500 text-white py-3 rounded-xl font-bold">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center">
+    <div class="text-8xl mb-4">🎉</div>
+    <h2 class="text-3xl font-bold mb-4">Pedido Confirmado!</h2>
+    <p class="text-gray-600 mb-4">Previsão: 30-40 minutos</p>
+    <div class="bg-yellow-50 border-2 border-yellow-300 rounded-xl p-4 mb-6">
+      <p class="text-yellow-800 font-bold">⚠️ ATENÇÃO</p>
+      <p class="text-yellow-700 mt-2">Ei, isto é só uma demonstração, não é real! 😊</p>
+    </div>
+    <button onclick="closeSuccess()" class="w-full bg-orange-500 text-white py-4 rounded-2xl font-bold">Fechar</button>
+  </div>
+</div>
+
+<script>
+  const dishes = [
+    { id: 1, name: 'Filé ao Molho Madeira', desc: 'Filé mignon com molho madeira e batatas', price: 89.90, emoji: '🥩', bg: 'from-amber-900 to-orange-800' },
+    { id: 2, name: 'Risoto de Camarão', desc: 'Cremoso com camarões frescos', price: 78.90, emoji: '🦐', bg: 'from-yellow-600 to-orange-500' },
+    { id: 3, name: 'Salmão Grelhado', desc: 'Peixe fresco com legumes', price: 82.90, emoji: '🐟', bg: 'from-pink-600 to-orange-500' },
+    { id: 4, name: 'Massa Carbonara', desc: 'Receita italiana da nonna', price: 65.90, emoji: '🍝', bg: 'from-yellow-500 to-amber-400' },
+    { id: 5, name: 'Picanha Premium', desc: 'Mal passada com farofa', price: 95.90, emoji: '🔥', bg: 'from-red-700 to-orange-600' },
+    { id: 6, name: 'Hambúrguer Artesanal', desc: 'Blend 200g com bacon', price: 48.90, emoji: '🍔', bg: 'from-amber-700 to-yellow-600' },
+    { id: 7, name: 'Frango à Parmegiana', desc: 'Empanado com queijo', price: 58.90, emoji: '🍗', bg: 'from-orange-600 to-yellow-500' },
+    { id: 8, name: 'Lasanha Bolonhesa', desc: 'Massa artesanal', price: 52.90, emoji: '🍕', bg: 'from-red-600 to-orange-500' }
+  ];
+
+  let cart = [];
+
+  function loadDishes() {
+    const container = document.getElementById('dishesContainer');
+    container.innerHTML = dishes.map(dish => `
+                <div class="group">
+                    <div class="bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-2">
+                        <div class="h-48 bg-gradient-to-br ${dish.bg} flex items-center justify-center">
+                            <div class="text-8xl group-hover:scale-125 transition-transform">${dish.emoji}</div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2">${dish.name}</h3>
+                            <p class="text-gray-600 text-sm mb-4">${dish.desc}</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-2xl font-bold text-orange-600">R$ ${dish.price.toFixed(2)}</span>
+                                <button onclick="addToCart(${dish.id})" class="bg-orange-500 text-white px-4 py-2 rounded-xl font-semibold hover:bg-orange-600">
+                                    Adicionar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+  }
+
+  function addToCart(id) {
+    const dish = dishes.find(d => d.id === id);
+    const existing = cart.find(item => item.id === id);
+    if (existing) {
+      existing.qty++;
+    } else {
+      cart.push({ ...dish, qty: 1 });
+    }
+    updateCartCount();
+  }
+
+  function updateCartCount() {
+    const count = cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+  }
+
+  function openCart() {
+    const modal = document.getElementById('cartModal');
+    const container = document.getElementById('cartItems');
+
+    if (cart.length === 0) {
+      container.innerHTML = '<p class="text-gray-500 text-center py-8">Carrinho vazio! 😢</p>';
+      document.getElementById('checkoutBtn').disabled = true;
+    } else {
+      container.innerHTML = cart.map(item => `
+                    <div class="flex justify-between items-center mb-4 p-4 bg-gray-50 rounded-xl">
+                        <div class="flex-1">
+                            <h4 class="font-bold">${item.name}</h4>
+                            <p class="text-sm text-gray-600">R$ ${item.price.toFixed(2)} cada</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="changeQty(${item.id}, -1)" class="bg-gray-300 w-8 h-8 rounded-lg font-bold">-</button>
+                            <span class="font-bold">${item.qty}</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="bg-gray-300 w-8 h-8 rounded-lg font-bold">+</button>
+                            <span class="ml-4 font-bold text-orange-600">R$ ${(item.price * item.qty).toFixed(2)}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+      const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('total').textContent = `R$ ${total.toFixed(2)}`;
+      document.getElementById('checkoutBtn').disabled = false;
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  function changeQty(id, delta) {
+    const item = cart.find(i => i.id === id);
+    item.qty += delta;
+    if (item.qty <= 0) {
+      cart = cart.filter(i => i.id !== id);
+    }
+    updateCartCount();
+    openCart();
+  }
+
+  function closeCart() {
+    document.getElementById('cartModal').classList.add('hidden');
+  }
+
+  function checkout() {
+    closeCart();
+    document.getElementById('checkoutModal').classList.remove('hidden');
+  }
+
+  function closeCheckout() {
+    document.getElementById('checkoutModal').classList.add('hidden');
+  }
+
+  function confirmOrder() {
+    const name = document.getElementById('name').value;
+    const phone = document.getElementById('phone').value;
+
+    if (!name || !phone) {
+      alert('Preencha nome e telefone!');
+      return;
+    }
+
+    closeCheckout();
+    document.getElementById('successModal').classList.remove('hidden');
+    cart = [];
+    updateCartCount();
+  }
+
+  function closeSuccess() {
+    document.getElementById('successModal').classList.add('hidden');
+  }
+
+  loadDishes();
+</script>
+
+</body>
+</html>
